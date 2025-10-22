@@ -8,5 +8,9 @@
   "keywords": [],
   "author": "Kallol",
   "license": "ISC",
-  "description": ""
+  "description": "",
+  "dependencies": {
+    "ess": "^1.0.2",
+    "express": "^5.1.0"
+  }
 }
