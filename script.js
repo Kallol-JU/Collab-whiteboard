@@ -15,10 +15,9 @@ window.addEventListener("load" , ()=> {
         bVal.textContent = bSize.value;
     }
 
-    let selectedColor = "black";
-
 
     //color selecting logic
+    let selectedColor = "black";
     const colorButtons = document.querySelectorAll(".color-btn");
     const blackButton = document.getElementById("black");
     if (blackButton) {
@@ -36,6 +35,20 @@ window.addEventListener("load" , ()=> {
             selectedColor = button.id;
         })
     });
+
+
+    //eraser logic
+    let eraser = document.querySelector(".eraser-btn");
+    eraser.addEventListener("click" , ()=>{
+        const currActiveCol = document.querySelector(".color-btn.active");
+        if(currActiveCol){
+            currActiveCol.classList.remove("active");
+        }
+        selectedColor = "white";
+    });
+
+    
+
 
     let painting = false;
 
