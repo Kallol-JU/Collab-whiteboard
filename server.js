@@ -17,6 +17,14 @@ io.on("connection", (socket) => {
     socket.room = roomId;
   });
 
+  socket.on("leave-room", () => {
+    const room = socket.room;
+    if (room) {
+      socket.leave(room);
+    }
+    socket.room = null;
+  });
+
   socket.on("draw-start", (data) => {
     const Room = socket.room;
     socket.to(Room).emit("draw-start", data);

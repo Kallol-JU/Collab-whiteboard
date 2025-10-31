@@ -83,6 +83,7 @@ window.addEventListener("load", () => {
     const newRoomId = crypto.randomUUID();
     socket.emit("join-room", newRoomId);
     currentRoom = newRoomId;
+    leaveBtn.classList.remove("disabled");
     alert(`New Room id is: ${newRoomId}`);
     visibleOff();
   });
@@ -93,6 +94,7 @@ window.addEventListener("load", () => {
     if (roomToJoin) {
       socket.emit("join-room", roomToJoin);
       currentRoom = roomToJoin;
+      leaveBtn.classList.remove("disabled");
       visibleOff();
     } else {
       alert("Please enter a valid room-id");
@@ -101,6 +103,19 @@ window.addEventListener("load", () => {
 
   let painting = false;
   let currentRoom = null;
+
+  const leaveBtn = document.querySelector(".leave-btn");
+  leaveBtn.classList.add("disabled");
+
+  leaveBtn.addEventListener("click", () => {
+    if (leaveBtn.classList.contains("disabled")) {
+      return;
+    }
+    currentRoom = null;
+    leaveBtn.classList.add("disabled");
+    socket.emit("leave-room");
+    alert("You have left the room.");
+  });
 
   //fixing sizing for the canvas
   function getMousePosi(canvas, e) {
