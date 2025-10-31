@@ -36,10 +36,6 @@ io.on("connection", (socket) => {
   });
 });
 
-app.get("/", (req, res) => {
-  res.sendFile("./public/index.html");
-});
-
 const PORT = process.env.PORT || 8080;
 server.listen(PORT, () => {
   console.log(`server started on port ${PORT}`);
