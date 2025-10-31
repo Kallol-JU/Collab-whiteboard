@@ -12,12 +12,19 @@ const { Server } = require("socket.io");
 const io = new Server(server);
 
 io.on("connection", (socket) => {
+  socket.on("join-room", (roomId) => {
+    socket.join(roomId);
+    socket.room = roomId;
+  });
+
   socket.on("draw-start", (data) => {
-    socket.broadcast.emit("draw-start", data);
+    const Room = socket.room;
+    socket.to(Room).emit("draw-start", data);
   });
 
   socket.on("drawing", (data) => {
-    socket.broadcast.emit("drawing", data);
+    const Room = socket.room;
+    socket.to(Room).emit("drawing", data);
   });
 });
 

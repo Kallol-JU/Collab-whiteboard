@@ -53,14 +53,54 @@ window.addEventListener("load", () => {
     const dwnld = document.createElement("a");
     dwnld.href = canvas.toDataURL();
     dwnld.download = "my-img.jpg";
-    //now this is the key part, just adding the link and removing , so that it can't be seen on the webpage, but is necessary for some browsers
 
     document.body.appendChild(dwnld);
     dwnld.click(); //simulates a user clicking on this invisible link, which triggers the download prompt.
     document.body.removeChild(dwnld);
   });
 
+  const addBtn = document.querySelector(".add-btn");
+  const closeBtn = document.querySelector("#x");
+  const overlay = document.querySelector(".overlay");
+
+  function visibleOn() {
+    overlay.classList.add("visible");
+  }
+
+  function visibleOff() {
+    overlay.classList.remove("visible");
+  }
+
+  addBtn.addEventListener("click", visibleOn);
+  closeBtn.addEventListener("click", visibleOff);
+
+  let createBtn = document.querySelector("#create");
+  let joinBtn = document.querySelector("#join");
+  let roomInput = document.querySelector("#text");
+
+  //adding listener for the create btn
+  createBtn.addEventListener("click", () => {
+    const newRoomId = crypto.randomUUID();
+    socket.emit("join-room", newRoomId);
+    currentRoom = newRoomId;
+    alert(`New Room id is: ${newRoomId}`);
+    visibleOff();
+  });
+
+  //adding listener for the join btn
+  joinBtn.addEventListener("click", () => {
+    const roomToJoin = roomInput.value;
+    if (roomToJoin) {
+      socket.emit("join-room", roomToJoin);
+      currentRoom = roomToJoin;
+      visibleOff();
+    } else {
+      alert("Please enter a valid room-id");
+    }
+  });
+
   let painting = false;
+  let currentRoom = null;
 
   //fixing sizing for the canvas
   function getMousePosi(canvas, e) {
@@ -90,8 +130,9 @@ window.addEventListener("load", () => {
   function startPosi(e) {
     painting = true;
     const pos = getMousePosi(canvas, e);
-
-    socket.emit("draw-start", pos);
+    if (currentRoom) {
+      socket.emit("draw-start", pos);
+    }
 
     ctx.moveTo(pos.x, pos.y);
     draw(e);
@@ -109,13 +150,14 @@ window.addEventListener("load", () => {
     ctx.strokeStyle = selectedColor;
     ctx.lineWidth = bSize.value;
     ctx.lineCap = "round";
-
-    socket.emit("drawing", {
-      x: pos.x,
-      y: pos.y,
-      color: selectedColor,
-      size: bSize.value,
-    });
+    if (currentRoom) {
+      socket.emit("drawing", {
+        x: pos.x,
+        y: pos.y,
+        color: selectedColor,
+        size: bSize.value,
+      });
+    }
 
     ctx.lineTo(pos.x, pos.y);
     ctx.stroke();
