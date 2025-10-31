@@ -93,6 +93,7 @@ To run this project on your local machine:
 Clone the repository:
 
 git clone https://github.com/Kallol-JU/Collab-whiteboard
+
 cd collab-on-canvas
 
 Install backend dependencies:

@@ -40,6 +40,7 @@ app.get("/", (req, res) => {
   res.sendFile("./public/index.html");
 });
 
-server.listen(8080, () => {
-  console.log("server started");
+const PORT = process.env.PORT || 8080;
+server.listen(PORT, () => {
+  console.log(`server started on port ${PORT}`);
 });
