@@ -1,141 +1,426 @@
 # Collab-On-Canvas
 
-A real-time, room-based collaborative whiteboard application built with Node.js, Socket.IO, and the HTML5 Canvas API. This app allows users to draw alone in "Solo Mode" or create and join private rooms to draw with others in real-time.
+A modern real-time collaborative whiteboard application built with **React, Tailwind CSS, Node.js, Express, Socket.IO, and the HTML5 Canvas API**.
 
-(Feel free to replace this with your own screenshot!)
+The application allows users to draw privately in Solo Mode or create and join rooms to collaborate on the same whiteboard in real time.
 
-## Core Features
+## Live Demo
 
-Real-time Collaboration: All drawings are broadcast in real-time to other users in the same room using Socket.IO.
+https://collab-whiteboard-ysad.onrender.com
 
-Private Rooms: Users can create a new session (which generates a unique Room ID) or join an existing session using an ID.
+---
 
-Solo Mode: By default, users are in "Solo Mode" for private drawing. No drawing data is sent to the server until they join a room.
+## Features
 
-## Drawing Tools
+### Real-Time Collaboration
 
-Color Palette: A multi-color selection for your brush.
+Drawings are synchronized between users in the same room using Socket.IO.
 
-Brush Size: A slider to dynamically change the width of the brush.
+### Private Solo Mode
 
-Eraser: A dedicated eraser tool (which functions as a "white" brush).
+Users can draw privately without joining a room. Drawing data is only shared with other users after joining a collaboration room.
 
-## Canvas Controls
+### Room-Based Collaboration
 
-Save Drawing: Download the current canvas drawing as a .jpg or .png file.
+Users can:
 
-Clear Canvas: A button to clear the entire canvas.
+- Create a new room with a unique Room ID
+- Join an existing room using a Room ID
+- Leave the room at any time
+- Continue using the whiteboard privately after leaving
 
-## User Experience
+### Drawing Tools
 
-A clean, responsive, modal-based UI for creating/joining rooms.
+- Multiple brush colors
+- Adjustable brush size
+- Real eraser using the Canvas compositing API
+- Clear the entire canvas
+- Download the current drawing
+- Pointer Events for mouse, touch, and stylus interaction
+- Canvas resizing while preserving existing drawings
 
-An active "Leave" button that only enables when in a room.
+### Collaborative Canvas History
 
-Helpful hover tooltips for all toolbar icons.
+When a user joins an existing room, previously stored drawing strokes can be synchronized to the new participant.
 
-Custom favicon for a professional look.
+### Modern User Interface
+
+The frontend includes:
+
+- Floating toolbar
+- Responsive layout
+- Modern Tailwind CSS styling
+- Connection status indicator
+- Room creation/joining modal
+- Social media links
+- Responsive canvas workspace
+
+---
 
 ## Tech Stack
 
 ### Frontend
 
-HTML5 (Utilizing the <canvas> element)
-
-CSS3 (Modern styling for the toolbar, modal, and responsive layout)
-
-JavaScript (ES6+) (Handling all DOM manipulation, drawing logic, and event handling)
+- React
+- Vite
+- Tailwind CSS
+- Lucide React
+- HTML5 Canvas API
+- JavaScript (ES6+)
 
 ### Backend
 
-Node.js
+- Node.js
+- Express.js
+- Socket.IO
 
-Express.js (To serve the static frontend files)
+### Real-Time Communication
 
-### Real-time Communication
+- Socket.IO
+- WebSocket-based communication
+- Room-based collaboration
+- Canvas drawing synchronization
+- Canvas history synchronization
 
-Socket.IO (For WebSocket-based room management and broadcasting drawing data)
+---
 
-## How to Use
+## Project Structure
 
-1. Solo Drawing
+```text
+Collab-Whiteboard/
+│
+├── client/
+│   ├── src/
+│   │   ├── assets/
+│   │   │
+│   │   ├── components/
+│   │   │   ├── Canvas.jsx
+│   │   │   ├── Colorpalate.jsx
+│   │   │   ├── RoomModal.jsx
+│   │   │   ├── SocialFooter.jsx
+│   │   │   ├── StatusCard.jsx
+│   │   │   └── Toolbar.jsx
+│   │   │
+│   │   ├── App.jsx
+│   │   ├── index.css
+│   │   └── main.jsx
+│   │
+│   ├── public/
+│   ├── index.html
+│   ├── package.json
+│   ├── package-lock.json
+│   └── vite.config.js
+│
+├── server.js
+├── package.json
+├── package-lock.json
+├── .gitignore
+└── README.md
+```
 
-Open the app. You are in "Solo Mode" by default.
+---
 
-Use the toolbar to select colors, change brush size, draw, and erase. Your work is 100% private.
+## How It Works
 
-2. Starting a Collaboration (as Host)
+### 1. Solo Drawing
 
-Click the "Add People" (+) button.
+Open the application and start drawing immediately.
 
-In the pop-up modal, click the "Create" button.
+Users can select a color, adjust the brush size, or use the eraser.
 
-A unique Room ID will be generated and shown to you (in an alert).
+Drawing remains local until the user joins a collaboration room.
 
-Copy and share this ID with your collaborator.
+### 2. Create a Room
 
-You are now in the room, and the "Leave" button is active.
+Click the **Room** button.
 
-3. Joining a Collaboration (as Guest)
+Choose the option to create a new room.
 
-Open the app and click the "Add People" (+) button.
+A unique Room ID is generated and displayed.
 
-Get the Room ID from your collaborator.
+Share the Room ID with another user.
 
-Paste the ID into the input box and click "Join".
+### 3. Join a Room
 
-You will be placed in the same room as the host, and all drawings will be synced.
+Click the **Room** button and enter the Room ID provided by another user.
 
-4. Leaving a Room
+Once joined, drawing activity is synchronized between users in that room.
 
-Click the "Leave" button to disconnect from the room and return to "Solo Mode".
+Users joining an existing room can also receive the previously stored drawing history.
 
-## How to Run Locally
+### 4. Leave a Room
 
-To run this project on your local machine:
+Click the **Leave** button to leave the current room.
 
-Clone the repository:
+After leaving, the user can continue drawing privately in Solo Mode.
 
-git clone [https://github.com/Kallol-JU/Collab-whiteboard.git](https://github.com/Kallol-JU/Collab-whiteboard.git)
+---
 
-Navigate to the directory:
+## Canvas Architecture
 
+The whiteboard uses the native **HTML5 Canvas API** for drawing.
+
+React manages the application state and user interface, while the Canvas API handles the actual drawing operations.
+
+The application uses:
+
+- `useRef` for maintaining the Canvas DOM reference
+- `useEffect` for Canvas and Socket.IO event handling
+- Pointer Events for mouse, touch, and stylus input
+- Canvas compositing for the real eraser
+- `ResizeObserver` for responsive Canvas resizing
+
+The Canvas resize logic also preserves the existing drawing when the browser or drawing area is resized.
+
+---
+
+## Real-Time Architecture
+
+Socket.IO is used to handle real-time communication between users.
+
+The basic communication flow is:
+
+```text
+User A
+   │
+   │ drawing event
+   ▼
+Socket.IO Server
+   │
+   │ broadcast
+   ▼
+User B
+```
+
+Room-based communication ensures that drawing events are only shared with users inside the same room.
+
+The server also maintains drawing history for active rooms so that users joining later can receive previously created strokes.
+
+---
+
+## Running the Project Locally
+
+### Prerequisites
+
+Make sure you have:
+
+- Node.js
+- npm
+- Git
+
+installed on your system.
+
+---
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Kallol-JU/Collab-whiteboard.git
+```
+
+### 2. Navigate to the Project
+
+```bash
 cd Collab-whiteboard
+```
 
-Install backend dependencies:
+---
 
-You will need Node.js (which includes npm) installed.
+### 3. Install Backend Dependencies
 
-Run npm install to install all dependencies from package.json.
+From the project root:
 
+```bash
 npm install
+```
 
-Start the server:
+---
 
+### 4. Install Frontend Dependencies
+
+```bash
+cd client
+npm install
+```
+
+---
+
+## Development Mode
+
+### Start the React Development Server
+
+From the `client` directory:
+
+```bash
+npm run dev
+```
+
+Vite will start the React development server, normally at:
+
+```text
+http://localhost:5173
+```
+
+### Start the Backend
+
+Open another terminal and navigate to the project root:
+
+```bash
+cd Collab-whiteboard
+```
+
+Then run:
+
+```bash
 node server.js
+```
 
-(Your terminal should log: server started on port 8080)
+The Express and Socket.IO server runs on:
 
-Open the app:
-
-Open your web browser and go to:
-
+```text
 http://localhost:8080
+```
 
-Test Collaboration:
+During development, Vite handles the React development frontend while the Node.js server handles Socket.IO communication.
 
-Open a second browser window (or an incognito window) and go to the same http://localhost:8080 address.
+---
 
-Use the modal to create a room in one window and join it from the other.
+## Production Build
+
+To create the production React build:
+
+```bash
+cd client
+npm run build
+```
+
+The production files are generated inside:
+
+```text
+client/dist/
+```
+
+The Express server serves this production build.
+
+To test the production version locally:
+
+```bash
+cd ..
+node server.js
+```
+
+Then open:
+
+```text
+http://localhost:8080
+```
+
+---
+
+## Deployment
+
+The application is deployed using **Render**.
+
+The production deployment uses the Node.js server to serve the React production build and handle Socket.IO connections.
+
+### Build Command
+
+```bash
+npm install && cd client && npm install && npm run build
+```
+
+### Start Command
+
+```bash
+npm start
+```
+
+The root `package.json` runs:
+
+```bash
+node server.js
+```
+
+The server serves the React production build from:
+
+```text
+client/dist/
+```
+
+---
+
+## Collaboration Flow
+
+```text
+                ┌──────────────────┐
+                │   React Client   │
+                │                  │
+                │  Canvas + UI     │
+                └────────┬─────────┘
+                         │
+                         │ Socket.IO
+                         ▼
+                ┌──────────────────┐
+                │  Node + Express  │
+                │                  │
+                │    Socket.IO     │
+                │      Server      │
+                └────────┬─────────┘
+                         │
+                  ┌──────┴──────┐
+                  │             │
+                  ▼             ▼
+               User A        User B
+              Room: ABC     Room: ABC
+```
+
+Users inside the same room receive each other's drawing events in real time.
+
+---
+
+## Future Improvements
+
+Some possible future improvements include:
+
+- Persistent drawing history using MongoDB
+- User authentication
+- Multiple whiteboard sessions
+- Undo and redo functionality
+- Advanced drawing tools
+- Shape tools
+- Text tools
+- Better mobile drawing support
+- Room expiration and cleanup
+- Saving and restoring previous whiteboards
+
+---
 
 ## Author
 
-Kallol Mukherjee
+**Kallol Mukherjee**
 
-GitHub: @Kallol-JU
+### GitHub
 
-LinkedIn: @kallol-mukherjee-a66413265
+https://github.com/Kallol-JU/
 
-## live link
+### LinkedIn
+
+https://www.linkedin.com/in/kallol-mukherjee-444124389/
+
+### Instagram
+
+https://www.instagram.com/whomukherjee/
+
+---
+
+## Live Project
+
+**Collab-On-Canvas**
 
 https://collab-whiteboard-ysad.onrender.com
+
+---
+
+## License
+
+This project is licensed under the ISC License.
