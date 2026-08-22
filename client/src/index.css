@@ -37,10 +37,6 @@ body {
   background: #f7f8fc;
 }
 
-/* -------------------------------- */
-/* Workspace                        */
-/* -------------------------------- */
-
 .workspace {
   position: relative;
   isolation: isolate;
@@ -63,10 +59,6 @@ body {
     ),
     #f7f8fc;
 }
-
-/* -------------------------------- */
-/* Subtle workspace dots            */
-/* -------------------------------- */
 
 .workspace::before {
   content: "";
@@ -93,10 +85,6 @@ body {
   );
 }
 
-/* -------------------------------- */
-/* Canvas surface                   */
-/* -------------------------------- */
-
 .canvas-surface {
   position: relative;
 
@@ -116,10 +104,6 @@ body {
     0 8px 25px rgba(15, 23, 42, 0.035);
 }
 
-/* -------------------------------- */
-/* Canvas                           */
-/* -------------------------------- */
-
 .canvas-surface canvas {
   display: block;
 
@@ -133,10 +117,6 @@ body {
   touch-action: none;
 }
 
-/* -------------------------------- */
-/* Toolbar scrollbar                */
-/* -------------------------------- */
-
 .scrollbar-none {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -146,18 +126,12 @@ body {
   display: none;
 }
 
-/* -------------------------------- */
-/* Selection                       */
-/* -------------------------------- */
-
 ::selection {
   background: rgba(165, 180, 252, 0.35);
   color: #1e293b;
 }
 
-/* -------------------------------- */
 /* Small screens                    */
-/* -------------------------------- */
 
 @media (max-width: 768px) {
   .canvas-surface {
@@ -165,9 +139,7 @@ body {
   }
 }
 
-/* -------------------------------- */
-/* Very small screens               */
-/* -------------------------------- */
+/* Very small screens*/
 
 @media (max-width: 480px) {
   .workspace {

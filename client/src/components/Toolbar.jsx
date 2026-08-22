@@ -33,10 +33,6 @@ function Toolbar({
         scrollbar-none
       "
     >
-      {/* -------------------------------- */}
-      {/* Brand                            */}
-      {/* -------------------------------- */}
-
       <div className="flex shrink-0 items-center gap-2 px-1.5">
         <div
           className="
@@ -63,10 +59,6 @@ function Toolbar({
 
       <div className="mx-0.5 h-7 w-px shrink-0 bg-slate-200/80" />
 
-      {/* -------------------------------- */}
-      {/* Colors                           */}
-      {/* -------------------------------- */}
-
       <div className="shrink-0">
         <Colorpalate
           selectedColor={selectedColor}
@@ -76,10 +68,6 @@ function Toolbar({
       </div>
 
       <div className="mx-0.5 h-7 w-px shrink-0 bg-slate-200/80" />
-
-      {/* -------------------------------- */}
-      {/* Brush size                       */}
-      {/* -------------------------------- */}
 
       <div className="flex shrink-0 items-center gap-1.5 px-1">
         <input
@@ -109,10 +97,6 @@ function Toolbar({
 
       <div className="mx-0.5 h-7 w-px shrink-0 bg-slate-200/80" />
 
-      {/* -------------------------------- */}
-      {/* Clear                            */}
-      {/* -------------------------------- */}
-
       <button
         type="button"
         onClick={onClear}
@@ -136,10 +120,6 @@ function Toolbar({
       >
         <Trash2 size={16} strokeWidth={1.8} />
       </button>
-
-      {/* -------------------------------- */}
-      {/* Download                         */}
-      {/* -------------------------------- */}
 
       <button
         type="button"
@@ -166,10 +146,6 @@ function Toolbar({
       </button>
 
       <div className="mx-0.5 h-7 w-px shrink-0 bg-slate-200/80" />
-
-      {/* -------------------------------- */}
-      {/* Room                             */}
-      {/* -------------------------------- */}
 
       <button
         type="button"
@@ -200,10 +176,6 @@ function Toolbar({
 
         <span>Room</span>
       </button>
-
-      {/* -------------------------------- */}
-      {/* Leave                            */}
-      {/* -------------------------------- */}
 
       <button
         type="button"

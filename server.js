@@ -21,10 +21,6 @@ const io = new Server(server, {
 const roomDrawings = new Map();
 
 io.on("connection", (socket) => {
-  // ----------------------------------------
-  // Join room
-  // ----------------------------------------
-
   socket.on("join-room", (roomId) => {
     if (!roomId) {
       return;
@@ -33,14 +29,12 @@ io.on("connection", (socket) => {
     socket.join(roomId);
     socket.room = roomId;
 
-    // Create history for this room if necessary
     if (!roomDrawings.has(roomId)) {
       roomDrawings.set(roomId, []);
     }
 
     const roomSize = io.sockets.adapter.rooms.get(roomId)?.size ?? 0;
 
-    // #region agent log
     fetch("http://127.0.0.1:7340/ingest/f842349c-0e61-4581-97eb-01a09088007d", {
       method: "POST",
       headers: {
@@ -62,16 +56,8 @@ io.on("connection", (socket) => {
         timestamp: Date.now(),
       }),
     }).catch(() => {});
-    // #endregion
-
-    // Send existing drawing history ONLY
-    // to the newly joined user.
     socket.emit("canvas-history", roomDrawings.get(roomId));
   });
-
-  // ----------------------------------------
-  // Leave room
-  // ----------------------------------------
 
   socket.on("leave-room", () => {
     const room = socket.room;
@@ -83,15 +69,10 @@ io.on("connection", (socket) => {
     socket.room = null;
   });
 
-  // ----------------------------------------
-  // Start a new stroke
-  // ----------------------------------------
-
   socket.on("draw-start", (data) => {
     const room = socket.room;
 
     if (!room) {
-      // #region agent log
       fetch(
         "http://127.0.0.1:7340/ingest/f842349c-0e61-4581-97eb-01a09088007d",
         {
@@ -115,7 +96,6 @@ io.on("connection", (socket) => {
           }),
         },
       ).catch(() => {});
-      // #endregion
       return;
     }
 
@@ -123,7 +103,6 @@ io.on("connection", (socket) => {
       return;
     }
 
-    // Create a new stroke.
     const stroke = {
       start: {
         x: data.x,
@@ -133,20 +112,16 @@ io.on("connection", (socket) => {
       points: [],
     };
 
-    // Make sure room history exists.
     if (!roomDrawings.has(room)) {
       roomDrawings.set(room, []);
     }
 
-    // Add the new stroke to the room history.
     roomDrawings.get(room).push(stroke);
 
-    // Remember the current stroke for this socket.
     socket.currentStroke = stroke;
 
-    // Tell the other users that a new stroke started.
     const roomSize = io.sockets.adapter.rooms.get(room)?.size ?? 0;
-    // #region agent log
+
     fetch("http://127.0.0.1:7340/ingest/f842349c-0e61-4581-97eb-01a09088007d", {
       method: "POST",
       headers: {
@@ -163,13 +138,9 @@ io.on("connection", (socket) => {
         timestamp: Date.now(),
       }),
     }).catch(() => {});
-    // #endregion
+
     socket.to(room).emit("draw-start", data);
   });
-
-  // ----------------------------------------
-  // Drawing points
-  // ----------------------------------------
 
   socket.on("drawing", (data) => {
     const room = socket.room;
@@ -181,11 +152,6 @@ io.on("connection", (socket) => {
     if (typeof data?.x !== "number" || typeof data?.y !== "number") {
       return;
     }
-
-    /*
-     * If somehow a drawing event arrives without
-     * a draw-start event, create a stroke anyway.
-     */
 
     if (!socket.currentStroke) {
       const fallbackStroke = {
@@ -206,7 +172,6 @@ io.on("connection", (socket) => {
       socket.currentStroke = fallbackStroke;
     }
 
-    // Store this drawing point.
     socket.currentStroke.points.push({
       x: data.x,
       y: data.y,
@@ -219,7 +184,7 @@ io.on("connection", (socket) => {
     socket._dbgDrawCount += 1;
     if (socket._dbgDrawCount <= 3) {
       const roomSize = io.sockets.adapter.rooms.get(room)?.size ?? 0;
-      // #region agent log
+
       fetch(
         "http://127.0.0.1:7340/ingest/f842349c-0e61-4581-97eb-01a09088007d",
         {
@@ -246,22 +211,13 @@ io.on("connection", (socket) => {
           }),
         },
       ).catch(() => {});
-      // #endregion
     }
     socket.to(room).emit("drawing", data);
   });
 
-  // ----------------------------------------
-  // End current stroke
-  // ----------------------------------------
-
   socket.on("stroke-end", () => {
     socket.currentStroke = null;
   });
-
-  // ----------------------------------------
-  // Disconnect
-  // ----------------------------------------
 
   socket.on("disconnect", () => {
     socket.room = null;

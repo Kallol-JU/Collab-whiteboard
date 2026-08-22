@@ -64,8 +64,6 @@ function Colorpalate({
 
   return (
     <div className="flex items-center gap-2">
-      {/* Color palette */}
-
       <div className="flex items-center gap-2">
         {colors.map((color) => {
           const isSelected = selectedColor === color.name;
@@ -97,8 +95,6 @@ function Colorpalate({
           );
         })}
       </div>
-
-      {/* Eraser */}
 
       <button
         type="button"

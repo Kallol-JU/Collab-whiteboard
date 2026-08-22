@@ -3,17 +3,14 @@ import { ExternalLink } from "lucide-react";
 function SocialFooter() {
   return (
     <div className="text-right">
-      {/* Brand */}
       <p className="text-xs font-semibold tracking-tight text-slate-600">
         Collab-On-Canvas
       </p>
 
-      {/* Creator */}
       <p className="mt-0.5 text-[11px] text-slate-400">
         Made with <span className="text-rose-400">♥</span> by Kallol
       </p>
 
-      {/* Social links */}
       <div className="mt-2 flex items-center justify-end gap-3">
         <a
           href="https://github.com/Kallol-JU/"

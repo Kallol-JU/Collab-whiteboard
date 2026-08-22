@@ -40,10 +40,6 @@ function RoomModal({ isOpen = false, onClose, onCreateRoom, onJoinRoom }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 px-4 backdrop-blur-sm">
       <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20">
-        {/* -------------------------------- */}
-        {/* Close button                     */}
-        {/* -------------------------------- */}
-
         <button
           type="button"
           onClick={handleClose}
@@ -71,10 +67,6 @@ function RoomModal({ isOpen = false, onClose, onCreateRoom, onJoinRoom }) {
           <X size={19} strokeWidth={1.8} />
         </button>
 
-        {/* -------------------------------- */}
-        {/* Header                           */}
-        {/* -------------------------------- */}
-
         <div className="px-7 pb-5 pt-7">
           <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-slate-900 text-white shadow-sm">
             <Users size={21} strokeWidth={1.8} />
@@ -89,10 +81,6 @@ function RoomModal({ isOpen = false, onClose, onCreateRoom, onJoinRoom }) {
             real time.
           </p>
         </div>
-
-        {/* -------------------------------- */}
-        {/* Create room                      */}
-        {/* -------------------------------- */}
 
         <div className="px-7">
           <button
@@ -141,10 +129,6 @@ function RoomModal({ isOpen = false, onClose, onCreateRoom, onJoinRoom }) {
           </button>
         </div>
 
-        {/* -------------------------------- */}
-        {/* Divider                          */}
-        {/* -------------------------------- */}
-
         <div className="flex items-center gap-3 px-7 py-5">
           <div className="h-px flex-1 bg-slate-200" />
 
@@ -154,10 +138,6 @@ function RoomModal({ isOpen = false, onClose, onCreateRoom, onJoinRoom }) {
 
           <div className="h-px flex-1 bg-slate-200" />
         </div>
-
-        {/* -------------------------------- */}
-        {/* Join room                        */}
-        {/* -------------------------------- */}
 
         <div className="px-7">
           <label
@@ -228,10 +208,6 @@ function RoomModal({ isOpen = false, onClose, onCreateRoom, onJoinRoom }) {
             </button>
           </div>
         </div>
-
-        {/* -------------------------------- */}
-        {/* Footer                           */}
-        {/* -------------------------------- */}
 
         <div className="mt-7 border-t border-slate-100 bg-slate-50/70 px-7 py-4">
           <p className="text-center text-xs text-slate-400">

@@ -8,7 +8,6 @@ function Canvas({
 }) {
   const canvasRef = useRef(null);
 
-  // Keep the latest values available to event handlers
   const selectedColorRef = useRef(selectedColor);
   const brushSizeRef = useRef(brushSize);
   const currentRoomRef = useRef(currentRoom);
@@ -37,10 +36,6 @@ function Canvas({
     const container = canvas.parentElement;
 
     if (!container) return;
-
-    // --------------------------------
-    // Canvas resize
-    // --------------------------------
 
     const resizeCanvas = () => {
       const width = container.offsetWidth;
@@ -95,10 +90,6 @@ function Canvas({
 
     let painting = false;
 
-    // --------------------------------
-    // Pointer position
-    // --------------------------------
-
     function getPointerPos(e) {
       const rect = canvas.getBoundingClientRect();
 
@@ -107,10 +98,6 @@ function Canvas({
         y: e.clientY - rect.top,
       };
     }
-
-    // --------------------------------
-    // Draw a single stroke
-    // --------------------------------
 
     function renderStroke(stroke) {
       if (!stroke || !stroke.start) {
@@ -123,11 +110,9 @@ function Canvas({
         return;
       }
 
-      // Start the stroke
       ctx.beginPath();
       ctx.moveTo(start.x, start.y);
 
-      // Draw every point belonging to this stroke
       points.forEach((point) => {
         if (typeof point.x !== "number" || typeof point.y !== "number") {
           return;
@@ -153,48 +138,75 @@ function Canvas({
       });
     }
 
-    // --------------------------------
-    // Receive canvas history
-    // --------------------------------
-
     const handleCanvasHistory = (history) => {
-      // #region agent log
-      fetch('http://127.0.0.1:7340/ingest/f842349c-0e61-4581-97eb-01a09088007d',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'54fe44'},body:JSON.stringify({sessionId:'54fe44',runId:'pre-fix',hypothesisId:'D',location:'Canvas.jsx:handleCanvasHistory',message:'received canvas-history',data:{isArray:Array.isArray(history),len:Array.isArray(history)?history.length:-1,canvasW:canvas.width,canvasH:canvas.height,socketId:socket?.id},timestamp:Date.now()})}).catch(()=>{});
-      // #endregion
+      fetch(
+        "http://127.0.0.1:7340/ingest/f842349c-0e61-4581-97eb-01a09088007d",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Debug-Session-Id": "54fe44",
+          },
+          body: JSON.stringify({
+            sessionId: "54fe44",
+            runId: "pre-fix",
+            hypothesisId: "D",
+            location: "Canvas.jsx:handleCanvasHistory",
+            message: "received canvas-history",
+            data: {
+              isArray: Array.isArray(history),
+              len: Array.isArray(history) ? history.length : -1,
+              canvasW: canvas.width,
+              canvasH: canvas.height,
+              socketId: socket?.id,
+            },
+            timestamp: Date.now(),
+          }),
+        },
+      ).catch(() => {});
+
       if (!Array.isArray(history)) {
         return;
       }
-
-      /*
-       * Clear the current canvas before rendering
-       * the history received from the server.
-       */
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       ctx.globalCompositeOperation = "source-over";
 
-      /*
-       * Reconstruct every stroke in the same
-       * order in which it was created.
-       */
-
       history.forEach((stroke) => {
         renderStroke(stroke);
       });
 
-      // Always return to normal drawing mode.
       ctx.globalCompositeOperation = "source-over";
     };
 
-    // --------------------------------
-    // Remote drawing start
-    // --------------------------------
-
     const handleDrawStart = (data) => {
-      // #region agent log
-      fetch('http://127.0.0.1:7340/ingest/f842349c-0e61-4581-97eb-01a09088007d',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'54fe44'},body:JSON.stringify({sessionId:'54fe44',runId:'pre-fix',hypothesisId:'B',location:'Canvas.jsx:handleDrawStart',message:'received remote draw-start',data:{x:data?.x,y:data?.y,xType:typeof data?.x,socketId:socket?.id,room:currentRoomRef.current},timestamp:Date.now()})}).catch(()=>{});
-      // #endregion
+      fetch(
+        "http://127.0.0.1:7340/ingest/f842349c-0e61-4581-97eb-01a09088007d",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Debug-Session-Id": "54fe44",
+          },
+          body: JSON.stringify({
+            sessionId: "54fe44",
+            runId: "pre-fix",
+            hypothesisId: "B",
+            location: "Canvas.jsx:handleDrawStart",
+            message: "received remote draw-start",
+            data: {
+              x: data?.x,
+              y: data?.y,
+              xType: typeof data?.x,
+              socketId: socket?.id,
+              room: currentRoomRef.current,
+            },
+            timestamp: Date.now(),
+          }),
+        },
+      ).catch(() => {});
+
       if (typeof data?.x !== "number" || typeof data?.y !== "number") {
         return;
       }
@@ -203,17 +215,36 @@ function Canvas({
       ctx.moveTo(data.x, data.y);
     };
 
-    // --------------------------------
-    // Remote drawing
-    // --------------------------------
-
     let remoteDrawLogCount = 0;
     const handleDrawing = (data) => {
       if (remoteDrawLogCount < 3) {
         remoteDrawLogCount += 1;
-        // #region agent log
-        fetch('http://127.0.0.1:7340/ingest/f842349c-0e61-4581-97eb-01a09088007d',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'54fe44'},body:JSON.stringify({sessionId:'54fe44',runId:'pre-fix',hypothesisId:'B',location:'Canvas.jsx:handleDrawing',message:'received remote drawing',data:{count:remoteDrawLogCount,xType:typeof data?.x,color:data?.color,socketId:socket?.id,room:currentRoomRef.current},timestamp:Date.now()})}).catch(()=>{});
-        // #endregion
+
+        fetch(
+          "http://127.0.0.1:7340/ingest/f842349c-0e61-4581-97eb-01a09088007d",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Debug-Session-Id": "54fe44",
+            },
+            body: JSON.stringify({
+              sessionId: "54fe44",
+              runId: "pre-fix",
+              hypothesisId: "B",
+              location: "Canvas.jsx:handleDrawing",
+              message: "received remote drawing",
+              data: {
+                count: remoteDrawLogCount,
+                xType: typeof data?.x,
+                color: data?.color,
+                socketId: socket?.id,
+                room: currentRoomRef.current,
+              },
+              timestamp: Date.now(),
+            }),
+          },
+        ).catch(() => {});
       }
       if (!data) {
         return;
@@ -242,10 +273,6 @@ function Canvas({
       ctx.moveTo(data.x, data.y);
     };
 
-    // --------------------------------
-    // Pointer down
-    // --------------------------------
-
     function startDrawing(e) {
       e.preventDefault();
 
@@ -255,24 +282,42 @@ function Canvas({
 
       const pos = getPointerPos(e);
 
-      // Tell other users that a new stroke started
       if (currentRoomRef.current && socket) {
-        // #region agent log
-        fetch('http://127.0.0.1:7340/ingest/f842349c-0e61-4581-97eb-01a09088007d',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'54fe44'},body:JSON.stringify({sessionId:'54fe44',runId:'pre-fix',hypothesisId:'A',location:'Canvas.jsx:startDrawing',message:'emit draw-start',data:{room:currentRoomRef.current,connected:socket.connected,socketId:socket.id,x:pos.x,y:pos.y,xType:typeof pos.x},timestamp:Date.now()})}).catch(()=>{});
-        // #endregion
+        fetch(
+          "http://127.0.0.1:7340/ingest/f842349c-0e61-4581-97eb-01a09088007d",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Debug-Session-Id": "54fe44",
+            },
+            body: JSON.stringify({
+              sessionId: "54fe44",
+              runId: "pre-fix",
+              hypothesisId: "A",
+              location: "Canvas.jsx:startDrawing",
+              message: "emit draw-start",
+              data: {
+                room: currentRoomRef.current,
+                connected: socket.connected,
+                socketId: socket.id,
+                x: pos.x,
+                y: pos.y,
+                xType: typeof pos.x,
+              },
+              timestamp: Date.now(),
+            }),
+          },
+        ).catch(() => {});
+
         socket.emit("draw-start", pos);
       }
 
-      // Start local stroke
       ctx.beginPath();
       ctx.moveTo(pos.x, pos.y);
 
       draw(e);
     }
-
-    // --------------------------------
-    // Pointer move
-    // --------------------------------
 
     function draw(e) {
       if (!painting) {
@@ -286,10 +331,6 @@ function Canvas({
       const color = selectedColorRef.current;
       const size = brushSizeRef.current;
 
-      // --------------------------------
-      // Drawing / eraser mode
-      // --------------------------------
-
       if (color === "white") {
         ctx.globalCompositeOperation = "destination-out";
       } else {
@@ -301,10 +342,6 @@ function Canvas({
       ctx.lineWidth = size;
       ctx.lineCap = "round";
 
-      // --------------------------------
-      // Send drawing to other users
-      // --------------------------------
-
       if (currentRoomRef.current && socket) {
         socket.emit("drawing", {
           x: pos.x,
@@ -314,20 +351,12 @@ function Canvas({
         });
       }
 
-      // --------------------------------
-      // Draw locally
-      // --------------------------------
-
       ctx.lineTo(pos.x, pos.y);
       ctx.stroke();
 
       ctx.beginPath();
       ctx.moveTo(pos.x, pos.y);
     }
-
-    // --------------------------------
-    // Pointer up
-    // --------------------------------
 
     function finishDrawing(e) {
       painting = false;
@@ -336,7 +365,6 @@ function Canvas({
 
       ctx.globalCompositeOperation = "source-over";
 
-      // Tell the server that this stroke has finished.
       if (currentRoomRef.current && socket) {
         socket.emit("stroke-end");
       }
@@ -346,10 +374,6 @@ function Canvas({
       }
     }
 
-    // --------------------------------
-    // Pointer events
-    // --------------------------------
-
     canvas.addEventListener("pointerdown", startDrawing);
 
     canvas.addEventListener("pointermove", draw);
@@ -357,10 +381,6 @@ function Canvas({
     canvas.addEventListener("pointerup", finishDrawing);
 
     canvas.addEventListener("pointercancel", finishDrawing);
-
-    // --------------------------------
-    // Socket.IO events
-    // --------------------------------
 
     if (socket) {
       socket.on("canvas-history", handleCanvasHistory);
@@ -370,29 +390,17 @@ function Canvas({
       socket.on("drawing", handleDrawing);
     }
 
-    // --------------------------------
-    // Resize observer
-    // --------------------------------
-
     const resizeObserver = new ResizeObserver(() => {
       resizeCanvas();
     });
 
     resizeObserver.observe(container);
 
-    // --------------------------------
-    // Clear canvas
-    // --------------------------------
-
     const handleClear = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       ctx.globalCompositeOperation = "source-over";
     };
-
-    // --------------------------------
-    // Download canvas
-    // --------------------------------
 
     const handleDownload = () => {
       const link = document.createElement("a");
@@ -407,10 +415,6 @@ function Canvas({
     window.addEventListener("clear-canvas", handleClear);
 
     window.addEventListener("download-canvas", handleDownload);
-
-    // --------------------------------
-    // Cleanup
-    // --------------------------------
 
     return () => {
       canvas.removeEventListener("pointerdown", startDrawing);
