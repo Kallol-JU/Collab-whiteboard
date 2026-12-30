@@ -63,7 +63,7 @@ function aiRateLimiter(req, res, next) {
   next();
 }
 
-const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 async function callGemini({ parts, systemText }) {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -471,6 +471,41 @@ io.on("connection", (socket) => {
     if (roomId && socket.userMeta && socket.userMeta.isDrawing) {
       socket.userMeta.isDrawing = false;
       broadcastPresence(roomId);
+    }
+  });
+
+  // Magic Shape auto-snap: replace the most recent stroke by this socket with clean geometry
+  socket.on("replace-last-stroke", (snappedStroke) => {
+    const roomId = socket.room;
+    if (!roomId || !snappedStroke?.start || !Array.isArray(snappedStroke?.points)) {
+      return;
+    }
+    const room = rooms.get(roomId);
+    if (!room || room.strokes.length === 0) return;
+
+    // Find the last stroke authored by this socket
+    for (let i = room.strokes.length - 1; i >= 0; i -= 1) {
+      if (room.strokes[i].authorId === socket.id) {
+        room.strokes[i] = {
+          id: room.strokes[i].id,
+          authorId: socket.id,
+          start: {
+            x: Number(snappedStroke.start.x),
+            y: Number(snappedStroke.start.y),
+          },
+          points: snappedStroke.points
+            .filter((p) => typeof p?.x === "number" && typeof p?.y === "number")
+            .slice(0, 200)
+            .map((p) => ({
+              x: p.x,
+              y: p.y,
+              color: p.color || "black",
+              size: typeof p.size === "number" ? p.size : 5,
+            })),
+        };
+        io.to(roomId).emit("canvas-history", room.strokes);
+        break;
+      }
     }
   });
 

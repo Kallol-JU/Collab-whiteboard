@@ -33,6 +33,7 @@ function WorkspacePage() {
   const [brushSize, setBrushSize] = useState(5);
   const [showRoomModal, setShowRoomModal] = useState(false);
   const [showAICoach, setShowAICoach] = useState(searchParams.get("ai") === "1");
+  const [magicShapeEnabled, setMagicShapeEnabled] = useState(true);
   const [socket, setSocket] = useState(null);
 
   const [roomUsers, setRoomUsers] = useState([]);
@@ -203,6 +204,10 @@ function WorkspacePage() {
           brushSize={brushSize}
           currentRoom={currentRoom}
           captureRef={canvasCaptureRef}
+          magicShapeEnabled={magicShapeEnabled}
+          onShapeSnapped={(shapeName) => {
+            toast.info(`Snapped to ${shapeName}!`, 1800);
+          }}
           onHistoryMetaChange={({ canUndo: u, canRedo: r }) => {
             setCanUndo(Boolean(u));
             setCanRedo(Boolean(r));
@@ -244,6 +249,14 @@ function WorkspacePage() {
             roomCount={roomCount}
             onToggleAI={() => setShowAICoach((prev) => !prev)}
             isAIOpen={showAICoach}
+            magicShapeEnabled={magicShapeEnabled}
+            onToggleMagicShape={() => {
+              setMagicShapeEnabled((prev) => {
+                const next = !prev;
+                toast.info(next ? "Magic Shape ON" : "Magic Shape OFF", 1600);
+                return next;
+              });
+            }}
           />
         </div>
       </div>
