@@ -15,7 +15,8 @@ function App() {
   const [socket, setSocket] = useState(null);
 
   useEffect(() => {
-    const newSocket = io({
+    const backendUrl = import.meta.env.VITE_BACKEND_URL || undefined;
+    const newSocket = io(backendUrl, {
       path: "/socket.io",
       transports: ["websocket", "polling"],
     });
@@ -61,23 +62,6 @@ function App() {
 
     socket.emit("join-room", newRoomId);
 
-    fetch("http://127.0.0.1:7340/ingest/f842349c-0e61-4581-97eb-01a09088007d", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Debug-Session-Id": "54fe44",
-      },
-      body: JSON.stringify({
-        sessionId: "54fe44",
-        runId: "pre-fix",
-        hypothesisId: "E",
-        location: "App.jsx:handleCreateRoom",
-        message: "client emit join-room create",
-        data: { newRoomId, connected: socket.connected, socketId: socket.id },
-        timestamp: Date.now(),
-      }),
-    }).catch(() => {});
-
     setCurrentRoom(newRoomId);
 
     alert(`New Room id is: ${newRoomId}`);
@@ -92,23 +76,6 @@ function App() {
     }
 
     socket.emit("join-room", roomId);
-
-    fetch("http://127.0.0.1:7340/ingest/f842349c-0e61-4581-97eb-01a09088007d", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Debug-Session-Id": "54fe44",
-      },
-      body: JSON.stringify({
-        sessionId: "54fe44",
-        runId: "pre-fix",
-        hypothesisId: "E",
-        location: "App.jsx:handleJoinRoom",
-        message: "client emit join-room join",
-        data: { roomId, connected: socket.connected, socketId: socket.id },
-        timestamp: Date.now(),
-      }),
-    }).catch(() => {});
 
     setCurrentRoom(roomId);
 

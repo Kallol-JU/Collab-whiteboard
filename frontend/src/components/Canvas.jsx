@@ -139,31 +139,6 @@ function Canvas({
     }
 
     const handleCanvasHistory = (history) => {
-      fetch(
-        "http://127.0.0.1:7340/ingest/f842349c-0e61-4581-97eb-01a09088007d",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Debug-Session-Id": "54fe44",
-          },
-          body: JSON.stringify({
-            sessionId: "54fe44",
-            runId: "pre-fix",
-            hypothesisId: "D",
-            location: "Canvas.jsx:handleCanvasHistory",
-            message: "received canvas-history",
-            data: {
-              isArray: Array.isArray(history),
-              len: Array.isArray(history) ? history.length : -1,
-              canvasW: canvas.width,
-              canvasH: canvas.height,
-              socketId: socket?.id,
-            },
-            timestamp: Date.now(),
-          }),
-        },
-      ).catch(() => {});
 
       if (!Array.isArray(history)) {
         return;
@@ -181,31 +156,6 @@ function Canvas({
     };
 
     const handleDrawStart = (data) => {
-      fetch(
-        "http://127.0.0.1:7340/ingest/f842349c-0e61-4581-97eb-01a09088007d",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Debug-Session-Id": "54fe44",
-          },
-          body: JSON.stringify({
-            sessionId: "54fe44",
-            runId: "pre-fix",
-            hypothesisId: "B",
-            location: "Canvas.jsx:handleDrawStart",
-            message: "received remote draw-start",
-            data: {
-              x: data?.x,
-              y: data?.y,
-              xType: typeof data?.x,
-              socketId: socket?.id,
-              room: currentRoomRef.current,
-            },
-            timestamp: Date.now(),
-          }),
-        },
-      ).catch(() => {});
 
       if (typeof data?.x !== "number" || typeof data?.y !== "number") {
         return;
@@ -214,38 +164,7 @@ function Canvas({
       ctx.beginPath();
       ctx.moveTo(data.x, data.y);
     };
-
-    let remoteDrawLogCount = 0;
     const handleDrawing = (data) => {
-      if (remoteDrawLogCount < 3) {
-        remoteDrawLogCount += 1;
-
-        fetch(
-          "http://127.0.0.1:7340/ingest/f842349c-0e61-4581-97eb-01a09088007d",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-Debug-Session-Id": "54fe44",
-            },
-            body: JSON.stringify({
-              sessionId: "54fe44",
-              runId: "pre-fix",
-              hypothesisId: "B",
-              location: "Canvas.jsx:handleDrawing",
-              message: "received remote drawing",
-              data: {
-                count: remoteDrawLogCount,
-                xType: typeof data?.x,
-                color: data?.color,
-                socketId: socket?.id,
-                room: currentRoomRef.current,
-              },
-              timestamp: Date.now(),
-            }),
-          },
-        ).catch(() => {});
-      }
       if (!data) {
         return;
       }
@@ -283,32 +202,6 @@ function Canvas({
       const pos = getPointerPos(e);
 
       if (currentRoomRef.current && socket) {
-        fetch(
-          "http://127.0.0.1:7340/ingest/f842349c-0e61-4581-97eb-01a09088007d",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-Debug-Session-Id": "54fe44",
-            },
-            body: JSON.stringify({
-              sessionId: "54fe44",
-              runId: "pre-fix",
-              hypothesisId: "A",
-              location: "Canvas.jsx:startDrawing",
-              message: "emit draw-start",
-              data: {
-                room: currentRoomRef.current,
-                connected: socket.connected,
-                socketId: socket.id,
-                x: pos.x,
-                y: pos.y,
-                xType: typeof pos.x,
-              },
-              timestamp: Date.now(),
-            }),
-          },
-        ).catch(() => {});
 
         socket.emit("draw-start", pos);
       }
