@@ -1,144 +1,82 @@
 import { useEffect, useState } from "react";
-import { io } from "socket.io-client";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
-import Toolbar from "./components/Toolbar";
-import Canvas from "./components/Canvas";
-import RoomModal from "./components/RoomModal";
-import StatusCard from "./components/StatusCard";
-import SocialFooter from "./components/SocialFooter";
+import LoadingScreen from "./components/LoadingScreen";
+import { ToastProvider } from "./components/ToastProvider";
+import LandingPage from "./pages/LandingPage";
+import WorkspacePage from "./pages/WorkspacePage";
+
+const HEALTH_URL = import.meta.env.VITE_BACKEND_URL
+  ? `${import.meta.env.VITE_BACKEND_URL.replace(/\/$/, "")}/health`
+  : "/health";
 
 function App() {
-  const [selectedColor, setSelectedColor] = useState("black");
-  const [brushSize, setBrushSize] = useState(5);
-  const [currentRoom, setCurrentRoom] = useState(null);
-  const [showRoomModal, setShowRoomModal] = useState(false);
-  const [socket, setSocket] = useState(null);
+  const [serverReady, setServerReady] = useState(false);
+  const [elapsedMs, setElapsedMs] = useState(0);
+  const [skippedLoader, setSkippedLoader] = useState(false);
 
   useEffect(() => {
-    const backendUrl = import.meta.env.VITE_BACKEND_URL || undefined;
-    const newSocket = io(backendUrl, {
-      path: "/socket.io",
-      transports: ["websocket", "polling"],
-    });
+    let cancelled = false;
+    const startedAt = Date.now();
 
-    setSocket(newSocket);
+    const ticker = window.setInterval(() => {
+      if (!cancelled) {
+        setElapsedMs(Date.now() - startedAt);
+      }
+    }, 500);
+
+    const checkHealth = async () => {
+      while (!cancelled) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = window.setTimeout(() => controller.abort(), 8000);
+          const res = await fetch(HEALTH_URL, {
+            method: "GET",
+            signal: controller.signal,
+            cache: "no-store",
+          });
+          window.clearTimeout(timeoutId);
+
+          if (res.ok && !cancelled) {
+            setServerReady(true);
+            window.clearInterval(ticker);
+            return;
+          }
+        } catch {
+          // Backend may still be waking up on Render free tier — retry shortly
+        }
+
+        await new Promise((resolve) => window.setTimeout(resolve, 2500));
+      }
+    };
+
+    checkHealth();
 
     return () => {
-      newSocket.disconnect();
+      cancelled = true;
+      window.clearInterval(ticker);
     };
   }, []);
 
-  const handleColorChange = (color) => {
-    setSelectedColor(color);
-  };
-
-  const handleEraser = () => {
-    setSelectedColor("white");
-  };
-
-  const handleClear = () => {
-    window.dispatchEvent(new Event("clear-canvas"));
-  };
-
-  const handleDownload = () => {
-    window.dispatchEvent(new Event("download-canvas"));
-  };
-
-  const handleOpenRoom = () => {
-    setShowRoomModal(true);
-  };
-
-  const handleCloseRoom = () => {
-    setShowRoomModal(false);
-  };
-
-  const handleCreateRoom = () => {
-    if (!socket) {
-      alert("Connection to server is not ready.");
-      return;
-    }
-
-    const newRoomId = crypto.randomUUID();
-
-    socket.emit("join-room", newRoomId);
-
-    setCurrentRoom(newRoomId);
-
-    alert(`New Room id is: ${newRoomId}`);
-
-    setShowRoomModal(false);
-  };
-
-  const handleJoinRoom = (roomId) => {
-    if (!socket) {
-      alert("Connection to server is not ready.");
-      return;
-    }
-
-    socket.emit("join-room", roomId);
-
-    setCurrentRoom(roomId);
-
-    setShowRoomModal(false);
-  };
-
-  const handleLeaveRoom = () => {
-    if (!currentRoom) {
-      return;
-    }
-
-    if (socket) {
-      socket.emit("leave-room");
-    }
-
-    setCurrentRoom(null);
-
-    alert("You have left the room.");
-  };
-
   return (
-    <div className="workspace relative flex h-screen w-screen overflow-hidden">
-      <main className="relative h-full w-full p-5 pt-24">
-        <Canvas
-          socket={socket}
-          selectedColor={selectedColor}
-          brushSize={brushSize}
-          currentRoom={currentRoom}
-        />
-
-        <div className="absolute bottom-6 left-7">
-          <StatusCard socket={socket} />
-        </div>
-
-        <div className="absolute bottom-6 right-7">
-          <SocialFooter />
-        </div>
-      </main>
-
-      <div className="pointer-events-none absolute left-1/2 top-5 z-20 -translate-x-1/2">
-        <div className="pointer-events-auto">
-          <Toolbar
-            brushSize={brushSize}
-            onBrushSizeChange={setBrushSize}
-            selectedColor={selectedColor}
-            onColorChange={handleColorChange}
-            onEraser={handleEraser}
-            onClear={handleClear}
-            onDownload={handleDownload}
-            onOpenRoom={handleOpenRoom}
-            onLeaveRoom={handleLeaveRoom}
-            isInRoom={currentRoom !== null}
+    <BrowserRouter>
+      <ToastProvider>
+        {!skippedLoader && (
+          <LoadingScreen
+            serverReady={serverReady}
+            elapsedMs={elapsedMs}
+            onContinueSolo={() => setSkippedLoader(true)}
           />
-        </div>
-      </div>
+        )}
 
-      <RoomModal
-        isOpen={showRoomModal}
-        onClose={handleCloseRoom}
-        onCreateRoom={handleCreateRoom}
-        onJoinRoom={handleJoinRoom}
-      />
-    </div>
+        <Routes>
+          <Route path="/" element={<LandingPage serverReady={serverReady} />} />
+          <Route path="/draw" element={<WorkspacePage />} />
+          <Route path="/room/:roomId" element={<WorkspacePage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </ToastProvider>
+    </BrowserRouter>
   );
 }
 
