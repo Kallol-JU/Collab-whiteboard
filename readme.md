@@ -1,36 +1,35 @@
-&lt;div align=&quot;center&quot;&gt;
+<div align="center">
 
-  &lt;!-- Place your downloaded banner image at ./docs/banner.png (or update the path below) --&gt;
-  &lt;img src=&quot;./docs/banner.png&quot; alt=&quot;Collab-On-Canvas — Draw together. Learn faster.&quot; width=&quot;100%&quot; /&gt;
+  <img src="./docs/banner.png" alt="Collab-On-Canvas — Draw together. Learn faster." width="100%" />
 
-  &lt;br /&gt;
-  &lt;br /&gt;
+  <br />
+  <br />
 
-  &lt;h3&gt;Draw together. Learn faster.&lt;/h3&gt;
+  <h3>Draw together. Learn faster.</h3>
 
-  &lt;p&gt;
+  <p>
     A real-time multiplayer collaborative whiteboard built with React, HTML5 Canvas, and Socket.IO—complete with live cursors, server-synced undo/redo, local Magic Shape auto-snap, and a Gemini Vision AI drawing coach.
-  &lt;/p&gt;
+  </p>
 
-  &lt;p&gt;
-    &lt;img src=&quot;https://img.shields.io/badge/React-19-20232A?style=flat-square&amp;logo=react&amp;logoColor=61DAFB&quot; alt=&quot;React 19&quot; /&gt;
-    &lt;img src=&quot;https://img.shields.io/badge/Vite-8-20232A?style=flat-square&amp;logo=vite&amp;logoColor=646CFF&quot; alt=&quot;Vite 8&quot; /&gt;
-    &lt;img src=&quot;https://img.shields.io/badge/Tailwind_CSS-4-20232A?style=flat-square&amp;logo=tailwindcss&amp;logoColor=38BDF8&quot; alt=&quot;Tailwind CSS 4&quot; /&gt;
-    &lt;img src=&quot;https://img.shields.io/badge/Node.js-22-20232A?style=flat-square&amp;logo=nodedotjs&amp;logoColor=5FA04E&quot; alt=&quot;Node.js 22&quot; /&gt;
-    &lt;img src=&quot;https://img.shields.io/badge/Express-4-20232A?style=flat-square&amp;logo=express&amp;logoColor=FFFFFF&quot; alt=&quot;Express 4&quot; /&gt;
-    &lt;img src=&quot;https://img.shields.io/badge/Socket.IO-4.7-20232A?style=flat-square&amp;logo=socketdotio&amp;logoColor=FFFFFF&quot; alt=&quot;Socket.IO&quot; /&gt;
-    &lt;img src=&quot;https://img.shields.io/badge/Gemini_Vision-3.5_Flash_Lite-20232A?style=flat-square&amp;logo=googlegemini&amp;logoColor=8E75B2&quot; alt=&quot;Gemini Vision&quot; /&gt;
-  &lt;/p&gt;
+  <p>
+    <img src="https://img.shields.io/badge/React-19-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React 19" />
+    <img src="https://img.shields.io/badge/Vite-8-20232A?style=flat-square&logo=vite&logoColor=646CFF" alt="Vite 8" />
+    <img src="https://img.shields.io/badge/Tailwind_CSS-4-20232A?style=flat-square&logo=tailwindcss&logoColor=38BDF8" alt="Tailwind CSS 4" />
+    <img src="https://img.shields.io/badge/Node.js-22-20232A?style=flat-square&logo=nodedotjs&logoColor=5FA04E" alt="Node.js 22" />
+    <img src="https://img.shields.io/badge/Express-4-20232A?style=flat-square&logo=express&logoColor=FFFFFF" alt="Express 4" />
+    <img src="https://img.shields.io/badge/Socket.IO-4.7-20232A?style=flat-square&logo=socketdotio&logoColor=FFFFFF" alt="Socket.IO" />
+    <img src="https://img.shields.io/badge/Gemini_Vision-3.5_Flash_Lite-20232A?style=flat-square&logo=googlegemini&logoColor=8E75B2" alt="Gemini Vision" />
+  </p>
 
-  &lt;p&gt;
-    &lt;a href=&quot;#what-you-can-do&quot;&gt;Features&lt;/a&gt; ·
-    &lt;a href=&quot;#getting-started&quot;&gt;Getting Started&lt;/a&gt; ·
-    &lt;a href=&quot;#environment-variables&quot;&gt;Environment Variables&lt;/a&gt; ·
-    &lt;a href=&quot;#project-structure&quot;&gt;Project Structure&lt;/a&gt; ·
-    &lt;a href=&quot;#deployment&quot;&gt;Deployment&lt;/a&gt;
-  &lt;/p&gt;
+  <p>
+    <a href="#what-you-can-do">Features</a> ·
+    <a href="#getting-started">Getting Started</a> ·
+    <a href="#environment-variables">Environment Variables</a> ·
+    <a href="#project-structure">Project Structure</a> ·
+    <a href="#deployment">Deployment</a>
+  </p>
 
-&lt;/div&gt;
+</div>
 
 ---
 
