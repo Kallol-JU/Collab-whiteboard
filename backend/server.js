@@ -4,19 +4,28 @@ const { Server } = require("socket.io");
 
 const app = express();
 
-// Parse comma-separated allowed origins from CLIENT_URL (e.g. "https://app.vercel.app,http://localhost:5173")
+// Parse comma-separated allowed origins from CLIENT_URL and strip any trailing slashes
+const normalizeOrigin = (origin) => origin.trim().replace(/\/+$/, "");
+
 const allowedOrigins = process.env.CLIENT_URL
-  ? process.env.CLIENT_URL.split(",").map((origin) => origin.trim()).filter(Boolean)
+  ? process.env.CLIENT_URL.split(",").map(normalizeOrigin).filter(Boolean)
   : true;
 
-// Basic CORS headers for HTTP endpoints (health check, future REST routes)
+const isOriginAllowed = (origin) => {
+  if (!origin) return false;
+  if (allowedOrigins === true) return true;
+  return allowedOrigins.includes(normalizeOrigin(origin));
+};
+
+// CORS headers for HTTP endpoints (health check, future REST routes)
 app.use((req, res, next) => {
   const origin = req.headers.origin;
-  if (allowedOrigins === true) {
-    if (origin) res.setHeader("Access-Control-Allow-Origin", origin);
-  } else if (origin && allowedOrigins.includes(origin)) {
+
+  if (isOriginAllowed(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
   }
+
   res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   res.setHeader("Access-Control-Allow-Credentials", "true");
@@ -39,7 +48,12 @@ const server = http.createServer(app);
 
 const io = new Server(server, {
   cors: {
-    origin: allowedOrigins,
+    origin: (origin, callback) => {
+      if (!origin || isOriginAllowed(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error("Not allowed by CORS"));
+    },
     methods: ["GET", "POST"],
     credentials: true,
   },
