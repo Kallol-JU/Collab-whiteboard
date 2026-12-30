@@ -9,6 +9,7 @@ function Canvas({
   brushSize = 5,
   currentRoom = null,
   onHistoryMetaChange,
+  captureRef = null,
 }) {
   const canvasRef = useRef(null);
 
@@ -355,6 +356,20 @@ function Canvas({
       }
     };
 
+    // Provide a clean white-background PNG data URL for AI grading
+    if (captureRef) {
+      captureRef.current = () => {
+        const exportCanvas = document.createElement("canvas");
+        exportCanvas.width = canvas.width;
+        exportCanvas.height = canvas.height;
+        const exportCtx = exportCanvas.getContext("2d");
+        exportCtx.fillStyle = "#ffffff";
+        exportCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+        exportCtx.drawImage(canvas, 0, 0);
+        return exportCanvas.toDataURL("image/png");
+      };
+    }
+
     // Export on a crisp white background as a true .png file
     const handleDownload = () => {
       const exportCanvas = document.createElement("canvas");
@@ -415,7 +430,7 @@ function Canvas({
 
       resizeObserver.disconnect();
     };
-  }, [socket]);
+  }, [socket, captureRef]);
 
   const cursorsList = Object.values(remoteCursors);
 

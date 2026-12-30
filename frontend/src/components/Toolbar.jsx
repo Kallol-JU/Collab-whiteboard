@@ -1,4 +1,4 @@
-import { Copy, Download, LogOut, Redo2, Trash2, Undo2, Users } from "lucide-react";
+import { Copy, Download, LogOut, Redo2, Sparkles, Trash2, Undo2, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import Colorpalate from "./Colorpalate";
@@ -20,6 +20,8 @@ function Toolbar({
   onLeaveRoom,
   isInRoom = false,
   roomCount = 0,
+  onToggleAI,
+  isAIOpen = false,
 }) {
   return (
     <div className="flex max-w-[calc(100vw-32px)] items-center gap-1.5 overflow-x-auto rounded-[20px] border border-white/80 bg-white/95 px-2.5 py-2 shadow-[0_10px_35px_rgba(15,23,42,0.10)] backdrop-blur-xl scrollbar-none">
@@ -116,6 +118,22 @@ function Toolbar({
         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] text-slate-400 transition-all duration-150 hover:bg-slate-100 hover:text-slate-700 active:scale-90"
       >
         <Download size={16} strokeWidth={1.8} />
+      </button>
+
+      <div className="mx-0.5 h-7 w-px shrink-0 bg-slate-200/80" />
+
+      <button
+        type="button"
+        onClick={onToggleAI}
+        title="Open AI Drawing Coach"
+        className={`flex h-8 shrink-0 items-center gap-1.5 rounded-[9px] px-2.5 text-xs font-semibold transition-all duration-150 active:scale-95 ${
+          isAIOpen
+            ? "bg-gradient-to-r from-fuchsia-500 to-indigo-600 text-white shadow-sm"
+            : "bg-indigo-50 text-indigo-700 hover:bg-indigo-100"
+        }`}
+      >
+        <Sparkles size={14} strokeWidth={2} />
+        <span className="hidden sm:inline">AI Coach</span>
       </button>
 
       <div className="mx-0.5 h-7 w-px shrink-0 bg-slate-200/80" />
