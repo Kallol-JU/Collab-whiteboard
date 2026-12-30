@@ -6,7 +6,7 @@ The application allows users to draw privately in Solo Mode or create and join r
 
 ## Live Demo
 
-https://collab-whiteboard-ysad.onrender.com
+https://collab-whiteboard-nu.vercel.app/
 
 ---
 
