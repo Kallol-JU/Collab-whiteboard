@@ -9,6 +9,18 @@ import StatusCard from "../components/StatusCard";
 import SocialFooter from "../components/SocialFooter";
 import { useToast } from "../components/ToastProvider";
 
+function getDisplayName() {
+  try {
+    const saved = window.localStorage.getItem("collab-canvas-name");
+    if (saved) return saved;
+    const generated = `Artist-${Math.floor(10 + Math.random() * 89)}`;
+    window.localStorage.setItem("collab-canvas-name", generated);
+    return generated;
+  } catch {
+    return "Artist";
+  }
+}
+
 function WorkspacePage() {
   const { roomId: urlRoomId } = useParams();
   const navigate = useNavigate();
@@ -18,6 +30,11 @@ function WorkspacePage() {
   const [brushSize, setBrushSize] = useState(5);
   const [showRoomModal, setShowRoomModal] = useState(false);
   const [socket, setSocket] = useState(null);
+
+  const [roomUsers, setRoomUsers] = useState([]);
+  const [roomCount, setRoomCount] = useState(0);
+  const [canUndo, setCanUndo] = useState(false);
+  const [canRedo, setCanRedo] = useState(false);
 
   const currentRoom = urlRoomId || null;
 
@@ -37,10 +54,28 @@ function WorkspacePage() {
 
   // Join / re-join the room whenever URL roomId or socket connection changes
   useEffect(() => {
-    if (!socket || !currentRoom) return;
+    if (!socket || !currentRoom) {
+      setRoomUsers([]);
+      setRoomCount(0);
+      return;
+    }
 
     const joinRoom = () => {
-      socket.emit("join-room", currentRoom);
+      socket.emit("join-room", {
+        roomId: currentRoom,
+        name: getDisplayName(),
+      });
+    };
+
+    const handlePresence = (payload) => {
+      setRoomCount(payload?.count ?? 0);
+      setRoomUsers(Array.isArray(payload?.users) ? payload.users : []);
+    };
+
+    const handleHistoryMeta = (meta) => {
+      if (!meta) return;
+      setCanUndo(Boolean(meta.canUndo));
+      setCanRedo(Boolean(meta.canRedo));
     };
 
     if (socket.connected) {
@@ -48,11 +83,48 @@ function WorkspacePage() {
     }
 
     socket.on("connect", joinRoom);
+    socket.on("room-presence", handlePresence);
+    socket.on("history-meta", handleHistoryMeta);
 
     return () => {
       socket.off("connect", joinRoom);
+      socket.off("room-presence", handlePresence);
+      socket.off("history-meta", handleHistoryMeta);
     };
   }, [socket, currentRoom]);
+
+  const handleUndo = useCallback(() => {
+    window.dispatchEvent(new Event("undo-canvas"));
+  }, []);
+
+  const handleRedo = useCallback(() => {
+    window.dispatchEvent(new Event("redo-canvas"));
+  }, []);
+
+  // Keyboard shortcuts: Ctrl/Cmd+Z (undo), Ctrl/Cmd+Shift+Z or Ctrl+Y (redo)
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      const target = e.target;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) {
+        return;
+      }
+
+      const mod = e.ctrlKey || e.metaKey;
+      if (!mod) return;
+
+      const key = e.key.toLowerCase();
+      if (key === "z" && !e.shiftKey) {
+        e.preventDefault();
+        handleUndo();
+      } else if ((key === "z" && e.shiftKey) || key === "y") {
+        e.preventDefault();
+        handleRedo();
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [handleUndo, handleRedo]);
 
   const handleCopyInviteLink = useCallback(async () => {
     if (!currentRoom) return;
@@ -76,12 +148,12 @@ function WorkspacePage() {
 
   const handleClear = () => {
     window.dispatchEvent(new Event("clear-canvas"));
-    toast.info("Canvas cleared.");
+    toast.info(currentRoom ? "Cleared for everyone in room." : "Canvas cleared.");
   };
 
   const handleDownload = () => {
     window.dispatchEvent(new Event("download-canvas"));
-    toast.success("Drawing downloaded!");
+    toast.success("Saved as PNG!");
   };
 
   const handleCreateRoom = () => {
@@ -104,6 +176,8 @@ function WorkspacePage() {
       socket.emit("leave-room");
     }
 
+    setRoomUsers([]);
+    setRoomCount(0);
     toast.info("You left the room.");
     navigate("/draw");
   };
@@ -116,6 +190,10 @@ function WorkspacePage() {
           selectedColor={selectedColor}
           brushSize={brushSize}
           currentRoom={currentRoom}
+          onHistoryMetaChange={({ canUndo: u, canRedo: r }) => {
+            setCanUndo(Boolean(u));
+            setCanRedo(Boolean(r));
+          }}
         />
 
         <div className="absolute bottom-6 left-7">
@@ -123,6 +201,7 @@ function WorkspacePage() {
             socket={socket}
             roomId={currentRoom}
             onCopyRoomId={handleCopyInviteLink}
+            roomUsers={roomUsers}
           />
         </div>
 
@@ -139,12 +218,17 @@ function WorkspacePage() {
             selectedColor={selectedColor}
             onColorChange={handleColorChange}
             onEraser={handleEraser}
+            onUndo={handleUndo}
+            onRedo={handleRedo}
+            canUndo={canUndo}
+            canRedo={canRedo}
             onClear={handleClear}
             onDownload={handleDownload}
             onOpenRoom={() => setShowRoomModal(true)}
             onCopyLink={handleCopyInviteLink}
             onLeaveRoom={handleLeaveRoom}
             isInRoom={currentRoom !== null}
+            roomCount={roomCount}
           />
         </div>
       </div>

@@ -1,12 +1,5 @@
 @import "tailwindcss";
 
-@layer components {
-  .workspace {
-    /* keep your existing gradient & animation styles here */
-    isolation: isolate;
-  }
-}
-
 :root {
   font-family:
     Inter,
@@ -43,23 +36,32 @@ body {
   background: #f8f7ff;
 }
 
+@layer components {
 .workspace {
   position: relative;
   isolation: isolate;
 
   background:
-    radial-gradient(circle at 12% 14%,
+    radial-gradient(
+      circle at 12% 14%,
       rgba(165, 180, 252, 0.42),
-      transparent 30%),
-    radial-gradient(circle at 88% 18%,
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 88% 18%,
       rgba(253, 186, 116, 0.34),
-      transparent 28%),
-    radial-gradient(circle at 84% 82%,
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at 84% 82%,
       rgba(249, 168, 212, 0.38),
-      transparent 30%),
-    radial-gradient(circle at 22% 88%,
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 22% 88%,
       rgba(110, 231, 183, 0.32),
-      transparent 28%),
+      transparent 28%
+    ),
     #f9f8ff;
   background-size: 130% 130%;
   animation: ambient-drift 18s ease-in-out infinite alternate;
@@ -74,16 +76,22 @@ body {
   pointer-events: none;
   z-index: -1;
 
-  background-image: radial-gradient(rgba(100, 116, 139, 0.16) 1px,
-      transparent 1px);
+  background-image: radial-gradient(
+    rgba(100, 116, 139, 0.16) 1px,
+    transparent 1px
+  );
 
   background-size: 22px 22px;
 
   mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), transparent 92%);
 
-  -webkit-mask-image: linear-gradient(to bottom,
-      rgba(0, 0, 0, 0.72),
-      transparent 92%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.72),
+    transparent 92%
+  );
+}
+
 }
 
 .canvas-surface {
@@ -170,7 +178,6 @@ body {
   0% {
     background-position: 0% 0%;
   }
-
   100% {
     background-position: 100% 60%;
   }
@@ -180,7 +187,6 @@ body {
   0% {
     background-position: 0% center;
   }
-
   100% {
     background-position: 100% center;
   }
@@ -191,7 +197,6 @@ body {
     opacity: 0;
     transform: translateY(14px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);
@@ -203,27 +208,15 @@ body {
   animation: fade-up 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.delay-100 {
-  animation-delay: 80ms;
-}
-
-.delay-200 {
-  animation-delay: 160ms;
-}
-
-.delay-300 {
-  animation-delay: 240ms;
-}
-
-.delay-400 {
-  animation-delay: 320ms;
-}
+.delay-100 { animation-delay: 80ms; }
+.delay-200 { animation-delay: 160ms; }
+.delay-300 { animation-delay: 240ms; }
+.delay-400 { animation-delay: 320ms; }
 
 @keyframes stroke-draw {
   from {
     stroke-dashoffset: 1;
   }
-
   to {
     stroke-dashoffset: 0;
   }
@@ -235,28 +228,16 @@ body {
   animation: stroke-draw 1.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
-.stroke-delay-1 {
-  animation-delay: 0.25s;
-}
-
-.stroke-delay-2 {
-  animation-delay: 0.55s;
-}
-
-.stroke-delay-3 {
-  animation-delay: 0.85s;
-}
-
-.stroke-delay-4 {
-  animation-delay: 1.05s;
-}
+.stroke-delay-1 { animation-delay: 0.25s; }
+.stroke-delay-2 { animation-delay: 0.55s; }
+.stroke-delay-3 { animation-delay: 0.85s; }
+.stroke-delay-4 { animation-delay: 1.05s; }
 
 @keyframes toast-in {
   from {
     opacity: 0;
     transform: translateY(-8px) scale(0.97);
   }
-
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -268,24 +249,18 @@ body {
 }
 
 @keyframes float-slow {
-
-  0%,
-  100% {
+  0%, 100% {
     transform: translate(0px, 0px);
   }
-
   50% {
     transform: translate(4px, -7px);
   }
 }
 
 @keyframes float-alt {
-
-  0%,
-  100% {
+  0%, 100% {
     transform: translate(0px, 0px);
   }
-
   50% {
     transform: translate(-5px, 6px);
   }
@@ -300,41 +275,27 @@ body {
 }
 
 @keyframes dot-bounce {
-
-  0%,
-  80%,
-  100% {
+  0%, 80%, 100% {
     transform: translateY(0);
     opacity: 0.7;
   }
-
   40% {
     transform: translateY(-6px);
     opacity: 1;
   }
 }
 
-.animate-dot-1 {
-  animation: dot-bounce 1.2s ease-in-out infinite;
-}
-
-.animate-dot-2 {
-  animation: dot-bounce 1.2s ease-in-out 0.16s infinite;
-}
-
-.animate-dot-3 {
-  animation: dot-bounce 1.2s ease-in-out 0.32s infinite;
-}
+.animate-dot-1 { animation: dot-bounce 1.2s ease-in-out infinite; }
+.animate-dot-2 { animation: dot-bounce 1.2s ease-in-out 0.16s infinite; }
+.animate-dot-3 { animation: dot-bounce 1.2s ease-in-out 0.32s infinite; }
 
 @keyframes draw-progress {
   0% {
     width: 14%;
   }
-
   50% {
     width: 72%;
   }
-
   100% {
     width: 92%;
   }
@@ -356,7 +317,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .workspace,
   .text-gradient-playful,
   .animate-fade-up,
